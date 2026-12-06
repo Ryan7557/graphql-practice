@@ -1,0 +1,48 @@
+
+# The Query type defines all read operations
+type Query {
+
+  # Get all todos
+  todos: [Todo!]!
+
+  # Get a specific todo by ID
+  todo(id: ID!): Todo
+
+  # Get todos filtered by completion status
+  todosByStatus(done: Boolean!): [Todo!]!
+
+}
+
+type Mutation {
+  
+  # Create a new todo
+  createTodo(input: NewTodo!): Todo!
+
+  # Update an existing todo
+  updateTodo(id: ID!, input: UpdateTodo!): Todo
+
+  # Delete a todo
+  deleteTodo(id: ID!): Boolean!
+
+  # Toggle todo completion status
+  toggleTodo(id: ID!): Todo
+}
+
+
+type Todo {
+  id: ID!
+  text: String!
+  done: Boolean!
+  createdAt: String!
+}
+
+# Input type for creating todos
+input NewTodo {
+  text: String!
+}
+
+# Input type for updating todos
+input UpdateTodo {
+  text: String
+  done: Boolean
+}
