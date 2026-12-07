@@ -7,13 +7,29 @@ package graph
 
 import (
 	"context"
-	"fmt"
+	"strings"
 
+	"github.com/Ryan7557/graphql-practice/errors"
 	"github.com/Ryan7557/graphql-practice/graph/model"
 )
 
 // CreateTodo is the resolver for the createTodo field.
 func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) (*model.Todo, error) {
+
+	if len(strings.TrimSpace(input.Text)) == 0 {
+		return nil, &errors.ValidationError{
+			Field:   "text",
+			Message: "text cannot be empty",
+		}
+	}
+
+	if len(input.Text) > 255 {
+		return nil, &errors.ValidationError{
+			Field:   "text",
+			Message: "text cannot exceed 255 characters",
+		}
+	}
+
 	todo := r.TodoStore.Create(input.Text)
 
 	return &model.Todo{
@@ -28,7 +44,10 @@ func (r *mutationResolver) CreateTodo(ctx context.Context, input model.NewTodo) 
 func (r *mutationResolver) UpdateTodo(ctx context.Context, id string, input model.UpdateTodo) (*model.Todo, error) {
 	todo := r.TodoStore.Update(id, input.Text, input.Done)
 	if todo == nil {
-		return nil, fmt.Errorf("todo not found")
+		return nil, &errors.NotFoundError{
+			Resource: "Todo",
+			ID:       id,
+		}
 	}
 
 	return &model.Todo{
@@ -48,7 +67,10 @@ func (r *mutationResolver) DeleteTodo(ctx context.Context, id string) (bool, err
 func (r *mutationResolver) ToggleTodo(ctx context.Context, id string) (*model.Todo, error) {
 	todo := r.TodoStore.Toggle(id)
 	if todo == nil {
-		return nil, fmt.Errorf("todo not found")
+		return nil, &errors.NotFoundError{
+			Resource: "Todo",
+			ID:       id,
+		}
 	}
 
 	return &model.Todo{
@@ -83,7 +105,10 @@ func (r *queryResolver) Todo(ctx context.Context, id string) (*model.Todo, error
 	todo := r.TodoStore.GetByID(id)
 
 	if todo == nil {
-		return nil, nil // GraphQL handles null returns gracefully
+		return nil, &errors.NotFoundError{
+			Resource: "Todo",
+			ID:       id,
+		} 
 	}
 
 	return &model.Todo{
