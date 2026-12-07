@@ -11,6 +11,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/Ryan7557/graphql-practice/graph"
+	"github.com/Ryan7557/graphql-practice/middleware"
 	"github.com/Ryan7557/graphql-practice/models"
 	"github.com/vektah/gqlparser/v2/ast"
 )
@@ -40,8 +41,13 @@ func main() {
 		Cache: lru.New[string](100),
 	})
 
+	// setup custom middlewares
+	var hdr http.Handler = srv
+	hdr = middleware.Logging(hdr)
+	hdr = middleware.RequestID(hdr)
+
 	http.Handle("/", playground.Handler("GraphQL playground", "/query"))
-	http.Handle("/query", srv)
+	http.Handle("/query", hdr)
 
 	log.Printf("connect to http://localhost:%s/ for GraphQL playground", port)
 	log.Fatal(http.ListenAndServe(":"+port, nil))
